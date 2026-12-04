@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Punchdesk</title>
+<style>
+:root{--bg:#eef1f7;--surface:#fff;--ink:#14213d;--muted:#6b7794;--line:#dde3f0;--accent:#3a5bff;--accent-ink:#fff;--run:#14213d;--design:#7c5cff;--video:#ff6b4a;--other:#12a594;--err:#d93a3a;--shadow:0 1px 2px rgba(20,33,61,.06),0 12px 32px -12px rgba(58,91,255,.18)}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1224;--surface:#161d36;--ink:#eaeefb;--muted:#8c97b8;--line:#263052;--accent:#6b86ff;--accent-ink:#0d1224;--run:#243069;--shadow:0 12px 32px -12px rgba(0,0,0,.6)}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif;min-height:100vh}
+[hidden]{display:none!important}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.logo{font-weight:800;font-size:1.35rem;letter-spacing:-.02em;display:flex;align-items:center;gap:.5rem}
+.logo i{width:14px;height:14px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 5px color-mix(in srgb,var(--accent) 22%,transparent)}
+.card{background:var(--surface);border-radius:22px;padding:1.5rem;box-shadow:var(--shadow)}
+label,.lbl{display:block;font-weight:600;font-size:.9rem;margin:1.1rem 0 .4rem}
+input,select,textarea{width:100%;padding:.8rem 1rem;border:1.5px solid var(--line);border-radius:12px;background:var(--bg)}
+textarea{resize:vertical;min-height:84px}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);outline:none}
+.btn{border:0;border-radius:14px;padding:.9rem 1.4rem;font-weight:700;cursor:pointer;background:var(--accent);color:var(--accent-ink);transition:transform .12s}
+.btn:active{transform:scale(.97)}
+.btn.full{width:100%;margin-top:1.4rem}
+.btn.ghost{background:transparent;color:var(--muted);border:1.5px solid var(--line);padding:.5rem 1rem;font-weight:600}
+.err{color:var(--err);font-size:.9rem;margin:.8rem 0 0;min-height:1.2em}
+#login{max-width:400px;margin:12vh auto;padding:0 1rem}
+#login h1{font-size:1.7rem;letter-spacing:-.02em;margin:1.2rem 0 .2rem}
+#login p{color:var(--muted);margin:0 0 .5rem}
+header{display:flex;justify-content:space-between;align-items:center;padding:1.1rem 1.5rem;max-width:1080px;margin:0 auto}
+.who{display:flex;gap:.8rem;align-items:center;color:var(--muted);font-size:.9rem}
+main{max-width:1080px;margin:0 auto;padding:0 1.5rem 3rem;display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:1.5rem;align-items:start}
+@media(max-width:820px){main{grid-template-columns:1fr;padding:0 1rem 3rem}header{padding:1rem}}
+h2{margin:0;font-size:1.25rem;letter-spacing:-.01em}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem}
+.seg input{position:absolute;opacity:0;width:0}
+.seg span{display:block;text-align:center;padding:.7rem .3rem;border:1.5px solid var(--line);border-radius:12px;font-weight:600;font-size:.9rem;cursor:pointer;background:var(--bg)}
+.seg input:checked+span{border-color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--c)}
+.seg input:focus-visible+span{outline:3px solid var(--accent);outline-offset:2px}
+.newc{display:flex;gap:.5rem;margin-top:.5rem}
+.newc .btn{padding:.6rem 1rem}
+#active{background:var(--run);color:#fff}
+#active .meta{display:flex;flex-wrap:wrap;gap:.5rem;margin:.9rem 0 0}
+.pill{display:inline-flex;align-items:center;gap:.4rem;padding:.25rem .75rem;border-radius:999px;font-size:.85rem;font-weight:600;background:rgba(255,255,255,.14)}
+#timer{font-size:clamp(2.8rem,9vw,4rem);font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.1;margin:.6rem 0}
+#active .work{opacity:.85;margin:0 0 .3rem}
+#active .btn{background:#fff;color:#14213d;margin-top:1.2rem;width:100%}
+.live{display:inline-block;width:10px;height:10px;border-radius:50%;background:#ff6b4a;margin-right:.5rem;animation:pulse 1.4s infinite}
+@media(prefers-reduced-motion:reduce){.live{animation:none}}
+@keyframes pulse{50%{opacity:.25}}
+.head{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
+.total{color:var(--muted);font-size:.95rem}.total b{color:var(--ink)}
+.row{display:grid;grid-template-columns:auto 1fr auto;gap:.9rem;align-items:center;padding:.95rem 0;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--c)}
+.row .t{font-weight:600}.row .s{color:var(--muted);font-size:.88rem}
+.dur{font-weight:700;font-variant-numeric:tabular-nums}
+.empty{color:var(--muted);padding:1.5rem 0 .5rem}
+</style>
+</head>
+<body>
+
+<section id="login">
+  <div class="logo"><i></i>Punchdesk</div>
+  <h1>Sign in</h1>
+  <p>Use the username and password given by your office.</p>
+  <form id="loginForm" class="card" style="margin-top:1.2rem">
+    <label for="u" style="margin-top:0">Username</label>
+    <input id="u" autocomplete="username" required>
+    <label for="p">Password</label>
+    <input id="p" type="password" autocomplete="current-password" required>
+    <p class="err" id="loginErr" role="alert"></p>
+    <button class="btn full" style="margin-top:.6rem">Sign in</button>
+  </form>
+</section>
+
+<div id="app" hidden>
+  <header>
+    <div class="logo"><i></i>Punchdesk</div>
+    <div class="who"><span id="name"></span><button class="btn ghost" id="logout">Sign out</button></div>
+  </header>
+  <main>
+    <div>
+      <section class="card" id="startCard">
+        <h2>Start a task</h2>
+        <div class="lbl">Task type</div>
+        <div class="seg">
+          <label><input type="radio" name="type" value="Design work" checked><span style="--c:var(--design)">Design work</span></label>
+          <label><input type="radio" name="type" value="Video work"><span style="--c:var(--video)">Video work</span></label>
+          <label><input type="radio" name="type" value="Other work"><span style="--c:var(--other)">Other work</span></label>
+        </div>
+        <label for="client">Client</label>
+        <select id="client"></select>
+        <div class="newc" id="newc" hidden>
+          <input id="newName" placeholder="New client name" aria-label="New client name">
+          <button type="button" class="btn" id="addClient">Add</button>
+        </div>
+        <label for="work">Work details</label>
+        <textarea id="work" placeholder="What are you working on?"></textarea>
+        <p class="err" id="startErr" role="alert"></p>
+        <button class="btn full" id="startBtn" style="margin-top:.6rem">Start task</button>
+      </section>
+
+      <section class="card" id="active" hidden>
+        <div><span class="live"></span>Task running</div>
+        <div id="timer">00:00:00</div>
+        <p class="work" id="aWork"></p>
+        <div class="meta"><span class="pill" id="aType"></span><span class="pill" id="aClient"></span><span class="pill" id="aStart"></span></div>
+        <button class="btn" id="finishBtn">Finish task</button>
+      </section>
+    </div>
+
+    <section class="card">
+      <div class="head">
+        <div><h2>Today</h2><div class="total" id="total"></div></div>
+        <button class="btn ghost" id="csv">Download CSV</button>
+      </div>
+      <div id="log"></div>
+    </section>
+  </main>
+</div>
+
+<script>
+// ===== Settings =====
+// Leave API_URL empty to try the site in demo mode (data stays in this browser only).
+// Demo login: username "demo", password "demo123".
+// Later, put your Cloudflare Worker address here, e.g. "https://punchdesk-api.yourname.workers.dev"
+const API_URL = "";
+// Client lists: replace these placeholders with your real clients.
+const PRIORITY = ["Priority client 1", "Priority client 2", "Priority client 3"];
+const OTHERS = ["Client A", "Client B", "Client C"];
+
+const $ = s => document.querySelector(s);
+const COLORS = {"Design work":"var(--design)","Video work":"var(--video)","Other work":"var(--other)"};
+let token = sessionStorage.getItem("pl_token"), entries = [], tick = null;
+
+const L = {get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},set:(k,v)=>localStorage.setItem(k,JSON.stringify(v))};
+
+async function api(a, p = {}) {
+  if (API_URL) {
+    const r = await fetch(API_URL + "/api/" + a, {method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer " + token},body:JSON.stringify(p)});
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.error || "Something went wrong. Try again.");
+    return d;
+  }
+  if (a === "login") { if (p.username === "demo" && p.password === "demo123") return {token:"demo",name:"Demo user"}; throw new Error("Wrong username or password."); }
+  if (a === "clients") return {priority:PRIORITY, others:[...OTHERS, ...L.get("pl_clients", [])]};
+  if (a === "addClient") { const c = L.get("pl_clients", []); c.push(p.name); L.set("pl_clients", c); return {ok:true}; }
+  const all = L.get("pl_entries", []);
+  if (a === "today") return {entries: all.filter(e => new Date(e.start).toDateString() === new Date().toDateString())};
+  if (a === "start") { all.push({id:Date.now(), ...p, start:new Date().toISOString(), end:null}); L.set("pl_entries", all); return {ok:true}; }
+  if (a === "finish") { all.find(e => e.id === p.id).end = new Date().toISOString(); L.set("pl_entries", all); return {ok:true}; }
+}
+
+const hm = d => new Date(d).toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"});
+const pad = n => String(n).padStart(2, "0");
+const clock = ms => { const s = Math.max(0, Math.floor(ms / 1000)); return pad(Math.floor(s / 3600)) + ":" + pad(Math.floor(s / 60) % 60) + ":" + pad(s % 60); };
+const dur = ms => { const m = Math.round(ms / 60000); return m >= 60 ? Math.floor(m / 60) + "h " + pad(m % 60) + "m" : m + "m"; };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+// ===== Sign in / out =====
+$("#loginForm").onsubmit = async e => {
+  e.preventDefault(); $("#loginErr").textContent = "";
+  try {
+    const d = await api("login", {username:$("#u").value.trim(), password:$("#p").value});
+    token = d.token; sessionStorage.setItem("pl_token", token); sessionStorage.setItem("pl_name", d.name || $("#u").value);
+    openApp();
+  } catch (err) { $("#loginErr").textContent = err.message; }
+};
+$("#logout").onclick = () => { sessionStorage.clear(); location.reload(); };
+
+async function openApp() {
+  $("#login").hidden = true; $("#app").hidden = false;
+  $("#name").textContent = sessionStorage.getItem("pl_name") || "";
+  await loadClients(); await refresh();
+}
+
+// ===== Clients =====
+async function loadClients(select) {
+  const c = await api("clients");
+  const opt = n => `<option value="${esc(n)}">${esc(n)}</option>`;
+  $("#client").innerHTML = `<option value="">Choose a client</option><optgroup label="Priority clients">${c.priority.map(opt).join("")}</optgroup><optgroup label="All clients">${c.others.slice().sort().map(opt).join("")}</optgroup><option value="__new">+ Add new client</option>`;
+  if (select) $("#client").value = select;
+}
+$("#client").onchange = () => { $("#newc").hidden = $("#client").value !== "__new"; if (!$("#newc").hidden) $("#newName").focus(); };
+$("#addClient").onclick = async () => {
+  const n = $("#newName").value.trim(); if (!n) return;
+  try { await api("addClient", {name:n}); $("#newName").value = ""; $("#newc").hidden = true; await loadClients(n); }
+  catch (err) { $("#startErr").textContent = err.message; }
+};
+
+// ===== Tasks =====
+$("#startBtn").onclick = async () => {
+  const type = document.querySelector("input[name=type]:checked").value, client = $("#client").value, work = $("#work").value.trim();
+  $("#startErr").textContent = "";
+  if (!client || client === "__new") return $("#startErr").textContent = "Choose a client, or add a new one.";
+  if (!work) return $("#startErr").textContent = "Write what you are working on.";
+  try { await api("start", {type, client, work}); $("#work").value = ""; await refresh(); }
+  catch (err) { $("#startErr").textContent = err.message; }
+};
+$("#finishBtn").onclick = async () => {
+  const run = entries.find(e => !e.end); if (!run) return;
+  try { await api("finish", {id:run.id}); await refresh(); } catch (err) { alert(err.message); }
+};
+
+async function refresh() {
+  entries = (await api("today")).entries.sort((a, b) => new Date(b.start) - new Date(a.start));
+  const run = entries.find(e => !e.end);
+  $("#startCard").hidden = !!run; $("#active").hidden = !run;
+  clearInterval(tick);
+  if (run) {
+    $("#aWork").textContent = run.work; $("#aType").textContent = run.type; $("#aClient").textContent = run.client; $("#aStart").textContent = "Started " + hm(run.start);
+    const upd = () => $("#timer").textContent = clock(Date.now() - new Date(run.start));
+    upd(); tick = setInterval(upd, 1000);
+  }
+  const done = entries.filter(e => e.end), ms = done.reduce((t, e) => t + (new Date(e.end) - new Date(e.start)), 0);
+  $("#total").innerHTML = done.length ? `<b>${dur(ms)}</b> finished across ${done.length} task${done.length > 1 ? "s" : ""}` : "";
+  $("#log").innerHTML = entries.length ? entries.map(e => `<div class="row" style="--c:${COLORS[e.type]}"><span class="dot"></span><div><div class="t">${esc(e.client)} · ${esc(e.type)}</div><div class="s">${esc(e.work)}</div><div class="s">${hm(e.start)} – ${e.end ? hm(e.end) : "running"}</div></div><div class="dur">${e.end ? dur(new Date(e.end) - new Date(e.start)) : ""}</div></div>`).join("") : `<p class="empty">No tasks yet today. Start one to see it here.</p>`;
+}
+
+// ===== CSV download =====
+$("#csv").onclick = () => {
+  const q = v => '"' + String(v).replace(/"/g, '""') + '"';
+  const rows = [["Date","Task type","Client","Work","Start","Finish"], ...entries.map(e => [new Date(e.start).toLocaleDateString(), e.type, e.client, e.work, hm(e.start), e.end ? hm(e.end) : ""])];
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([rows.map(r => r.map(q).join(",")).join("\n")], {type:"text/csv"}));
+  a.download = "punchdesk-" + new Date().toISOString().slice(0, 10) + ".csv"; a.click();
+};
+
+if (token) openApp().catch(() => { sessionStorage.clear(); $("#app").hidden = true; $("#login").hidden = false; });
+</script>
+</body>
+</html>
